@@ -2,24 +2,14 @@ import { KIRBY_URL } from 'astro:env/server'
 import { formatDate } from './dateTime'
 import type { KirbyPage, ContentPage } from '@/Page.type'
 
-const ERROR_PAGE: KirbyPage = {
-	id: 'error',
-	lastEditor: null,
-	modified: new Date().toISOString(),
-	order: null,
-	renderedContent: '',
-	slug: 'error',
-	tableData: null,
-	title: 'Error',
-}
-
 const _fetchFromKirby = async (query = 'pages'): Promise<KirbyPage[]> => {
 	try {
 		const response = await fetch(`${KIRBY_URL}/headless/${query}`)
 		if (response.ok) return response.json()
 
 		// API ist erreichbar, hat aber mit einem Fehler geantwortet
-		return [{ ...ERROR_PAGE, title: `${response.status} ${response.statusText}` }]
+		console.log('❌ Kirby API error response', response.status, response.statusText)
+		return []
 	} catch (error) {
 		// kein HTTP-Response vorhanden: DNS, Timeout, Connection refused etc.
 		console.error('❌ Failed to connect to Kirby API', error)
